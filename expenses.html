@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expenses</title><link rel="stylesheet" href="css/style.css"></head>
+<body><header id="siteHeader"></header><main class="container">
+<div class="page-head"><div><div class="eyebrow">EXPENSES</div><h1>All Expenses</h1><p>Complete expense ledger with bills and photos.</p></div><a class="btn primary" href="add-expense.html">+ Add Expense</a></div>
+<section class="cards">
+<div class="card"><span>Total Expenses</span><strong id="totalExpenses">₹0</strong></div>
+<div class="card"><span>Number of Expenses</span><strong id="expenseCount">0</strong></div>
+</section>
+<section class="panel"><div class="toolbar"><input id="search" placeholder="Search expense, vendor or category"><select id="categoryFilter"><option value="">All Categories</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Date</th><th>Expense</th><th>Category</th><th>Vendor</th><th>Amount</th><th>Bill</th><th>Action</th></tr></thead><tbody id="expenseTable"></tbody></table></div></section>
+</main><footer>🙏 Ganpati Bappa Morya</footer>
+<script src="js/database.js"></script><script src="js/common.js"></script><script src="js/expenses.js"></script></body></html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add Vargani</title><link rel="stylesheet" href="css/style.css"></head>
+<body><header id="siteHeader"></header><main class="container narrow">
+<div class="page-head"><div><div class="eyebrow">VARGANI</div><h1>Add Member / Vargani</h1><p>Record a new member and payment.</p></div><a class="btn secondary" href="members.html">← Members</a></div>
+<section class="panel"><form id="memberForm" class="form-grid">
+<label>Member Name<input id="name" required></label>
+<label>Flat / Room<input id="flat"></label>
+<label>Mobile Number<input id="mobile" inputmode="numeric" required></label>
+<label>Vargani Amount<input id="amount" type="number" min="0" required></label>
+<label>Status<select id="status"><option>Paid</option><option>Pending</option></select></label>
+<label>Payment Mode<select id="mode"><option>UPI</option><option>Cash</option><option>Bank</option></select></label>
+<label>Payment Date<input id="date" type="date"></label>
+<label>UTR / Transaction No.<input id="txn"></label>
+<label>Member PIN<input id="pin" type="password" minlength="4" maxlength="8" placeholder="4-8 digits"></label>
+<div class="full actions"><button class="btn primary" type="submit">Save Member</button><a class="btn secondary" href="members.html">Cancel</a></div>
+</form></section></main><footer>🙏 Ganpati Bappa Morya</footer>
+<script src="js/database.js"></script>
+<script src="js/common.js"></script>
+
+<script>
+    if (!requireAdmin()) {
+        throw new Error("Admin access required");
+    }
+</script>
+
+<script src="js/add-member.js"></script>
+</body></html>

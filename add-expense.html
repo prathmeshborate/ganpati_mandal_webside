@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add Expense</title><link rel="stylesheet" href="css/style.css"></head>
+<body><header id="siteHeader"></header><main class="container narrow">
+<div class="page-head"><div><div class="eyebrow">EXPENSE</div><h1>Add Expense</h1><p>Record an expense and optionally attach the bill.</p></div><a class="btn secondary" href="expenses.html">← Expenses</a></div>
+<section class="panel"><form id="expenseForm" class="form-grid">
+<label>Expense Name<input id="title" required></label>
+<label>Category<select id="category"><option>Decoration</option><option>Sound</option><option>Prasad / Food</option><option>Flowers</option><option>Program</option><option>Electricity</option><option>Donation</option><option>Other</option></select></label>
+<label>Amount<input id="amount" type="number" min="0" required></label>
+<label>Date<input id="date" type="date"></label>
+<label>Paid To / Vendor<input id="vendor"></label>
+<label>Payment Mode<select id="mode"><option>UPI</option><option>Cash</option><option>Bank</option></select></label>
+<label class="full">Bill / Photo<input id="bill" type="file" accept="image/*"></label>
+<label class="full">Notes<textarea id="notes" rows="4"></textarea></label>
+<div class="full actions"><button class="btn primary" type="submit">Save Expense</button><a class="btn secondary" href="expenses.html">Cancel</a></div>
+</form></section></main><footer>🙏 Ganpati Bappa Morya</footer>
+<footer>
+    🙏 Ganpati Bappa Morya
+</footer>
+
+<script src="js/database.js"></script>
+<script src="js/common.js"></script>
+
+<script>
+    if (!requireAdmin()) {
+        throw new Error("Admin access required");
+    }
+</script>
+
+<script src="js/add-expense.js"></script>
+</body></html>

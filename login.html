@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Admin Login - Ganpati Mandal</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+</head>
+
+<body>
+
+<header id="siteHeader"></header>
+
+<main class="container narrow">
+
+    <section class="panel login-panel">
+
+        <div class="login-icon">
+            🔐
+        </div>
+
+        <div class="eyebrow">
+            ADMIN ACCESS
+        </div>
+
+        <h1>
+            Admin Login
+        </h1>
+
+        <p>
+            Enter the administrator PIN to manage
+            Vargani and Expenses.
+        </p>
+
+        <form id="loginForm">
+
+            <label>
+                Admin PIN
+
+                <input
+                    type="password"
+                    id="adminPin"
+                    maxlength="8"
+                    inputmode="numeric"
+                    placeholder="Enter admin PIN"
+                    required
+                >
+            </label>
+
+            <button
+                type="submit"
+                class="btn primary"
+                style="width:100%;"
+            >
+                🔓 Login as Admin
+            </button>
+
+        </form>
+
+        <div
+            id="loginError"
+            class="login-error"
+        ></div>
+
+        <a
+            href="index.html"
+            class="back-link"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+    🙏 Ganpati Bappa Morya
+</footer>
+
+<script src="js/database.js"></script>
+<script src="js/common.js"></script>
+<script src="js/login.js"></script>
+
+</body>
+
+</html>

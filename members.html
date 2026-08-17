@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Members & Vargani</title><link rel="stylesheet" href="css/style.css"></head>
+<body><header id="siteHeader"></header><main class="container">
+<div class="page-head"><div><div class="eyebrow">MEMBERS</div><h1>All Members & Vargani</h1><p>View every member and their payment status.</p></div><a class="btn primary" href="add-member.html">+ Add Member / Vargani</a></div>
+<section class="cards">
+<div class="card"><span>Total Members</span><strong id="totalMembers">0</strong></div>
+<div class="card"><span>Paid Members</span><strong id="paidMembers">0</strong></div>
+<div class="card"><span>Pending Members</span><strong id="pendingMembers">0</strong></div>
+<div class="card"><span>Vargani Collected</span><strong id="memberCollection">₹0</strong></div>
+</section>
+<section class="panel"><div class="toolbar"><input id="search" placeholder="Search name, flat or mobile"><select id="statusFilter"><option value="">All Status</option><option>Paid</option><option>Pending</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Member</th><th>Flat</th><th>Mobile</th><th>Vargani</th><th>Status</th><th>Date</th><th>Receipt</th><th>Action</th></tr></thead><tbody id="memberTable"></tbody></table></div></section>
+</main><footer>🙏 Ganpati Bappa Morya</footer>
+<script src="js/database.js"></script>
+<script src="js/common.js"></script>
+<script src="js/members.js"></script>
+</body></html>

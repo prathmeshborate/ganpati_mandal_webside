@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width,initial-scale=1"
+    >
+
+    <title>Edit Member</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+
+<body>
+
+<header id="siteHeader"></header>
+
+
+<main class="container narrow">
+
+    <div class="page-head">
+
+        <div>
+
+            <div class="eyebrow">
+                MEMBER
+            </div>
+
+            <h1>
+                Edit Member / Vargani
+            </h1>
+
+            <p>
+                Update member and payment details.
+            </p>
+
+        </div>
+
+
+        <a
+            class="btn secondary"
+            href="members.html"
+        >
+            ← Members
+        </a>
+
+    </div>
+
+
+    <section class="panel">
+
+        <form
+            id="editMemberForm"
+            class="form-grid"
+        >
+
+            <label>
+                Member Name
+
+                <input
+                    id="name"
+                    required
+                >
+            </label>
+
+
+            <label>
+                Flat / Room
+
+                <input
+                    id="flat"
+                    required
+                >
+            </label>
+
+
+            <label>
+                Mobile
+
+                <input
+                    id="mobile"
+                    type="tel"
+                >
+            </label>
+
+
+            <label>
+                Vargani Amount
+
+                <input
+                    id="amount"
+                    type="number"
+                    min="0"
+                    required
+                >
+            </label>
+
+
+            <label>
+                Status
+
+                <select id="status">
+
+                    <option value="Paid">
+                        Paid
+                    </option>
+
+                    <option value="Pending">
+                        Pending
+                    </option>
+
+                </select>
+
+            </label>
+
+
+            <label>
+                Payment Mode
+
+                <select id="mode">
+
+                    <option value="UPI">
+                        UPI
+                    </option>
+
+                    <option value="Cash">
+                        Cash
+                    </option>
+
+                    <option value="Bank">
+                        Bank
+                    </option>
+
+                </select>
+
+            </label>
+
+
+            <label>
+                Date
+
+                <input
+                    id="date"
+                    type="date"
+                >
+
+            </label>
+
+
+            <label>
+                Transaction ID
+
+                <input
+                    id="txn"
+                >
+
+            </label>
+
+
+            <div class="full actions">
+
+                <button
+                    class="btn primary"
+                    type="submit"
+                >
+                    💾 Update Member
+                </button>
+
+
+                <a
+                    class="btn secondary"
+                    href="members.html"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+
+<footer>
+    🙏 Ganpati Bappa Morya
+</footer>
+
+
+<script src="js/database.js"></script>
+<script src="js/common.js"></script>
+
+
+<script>
+
+    if (!requireAdmin()) {
+        throw new Error(
+            "Admin access required"
+        );
+    }
+
+</script>
+
+
+<script src="js/edit-member.js"></script>
+
+</body>
+
+</html>
