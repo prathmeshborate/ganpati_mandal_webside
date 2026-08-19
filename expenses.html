@@ -85,11 +85,17 @@
 
 
         <a
-            class="btn primary"
-            href="add-expense.html"
-        >
-            + Add Expense
-        </a>
+    class="btn primary"
+    href="add-expense.html"
+    onclick="
+        return handleAdminPageClick(
+            event,
+            'add-expense.html'
+        );
+    "
+>
+    + Add Expense
+</a>
 
     </div>
 
