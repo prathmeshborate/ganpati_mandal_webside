@@ -2,7 +2,8 @@
 // EXPENSES
 // Ganpati Mandal Website
 // Firebase Realtime Database
-// NO LOGIN / NO AUTHENTICATION
+// PUBLIC VIEW
+// ADMIN ONLY: DELETE
 // ======================================================
 
 
@@ -59,6 +60,155 @@ function hideExpensesLoader() {
         );
 
     }
+
+}
+
+
+// ======================================================
+// ADMIN CHECK
+// ======================================================
+
+function checkExpensesAdminAccess() {
+
+    if (
+        typeof window.isAdminVerified ===
+        "function"
+    ) {
+
+        return window.isAdminVerified();
+
+    }
+
+
+    return (
+        sessionStorage.getItem(
+            "ganpati_admin_verified"
+        ) === "true"
+    );
+
+}
+
+
+// ======================================================
+// ADMIN REQUIRED TOAST
+// ======================================================
+
+function showExpensesAdminRequiredToast() {
+
+    if (
+        typeof window.showToast ===
+        "function"
+    ) {
+
+        window.showToast(
+            "Admin access required."
+        );
+
+        return;
+
+    }
+
+
+    // ==================================================
+    // FALLBACK TOAST
+    // ==================================================
+
+    let toast =
+        document.getElementById(
+            "expensesAdminToast"
+        );
+
+
+    if (!toast) {
+
+        toast =
+            document.createElement(
+                "div"
+            );
+
+
+        toast.id =
+            "expensesAdminToast";
+
+
+        toast.textContent =
+            "Admin access required.";
+
+
+        toast.style.position =
+            "fixed";
+
+
+        toast.style.left =
+            "50%";
+
+
+        toast.style.bottom =
+            "30px";
+
+
+        toast.style.transform =
+            "translateX(-50%)";
+
+
+        toast.style.zIndex =
+            "999999";
+
+
+        toast.style.padding =
+            "12px 20px";
+
+
+        toast.style.borderRadius =
+            "8px";
+
+
+        toast.style.background =
+            "#9b5e00";
+
+
+        toast.style.color =
+            "#fff";
+
+
+        toast.style.fontSize =
+            "14px";
+
+
+        toast.style.fontWeight =
+            "600";
+
+
+        toast.style.boxShadow =
+            "0 5px 20px rgba(0,0,0,0.25)";
+
+
+        document.body.appendChild(
+            toast
+        );
+
+    }
+
+
+    toast.style.display =
+        "block";
+
+
+    clearTimeout(
+        window.expensesToastTimer
+    );
+
+
+    window.expensesToastTimer =
+        setTimeout(
+            function () {
+
+                toast.style.display =
+                    "none";
+
+            },
+            2500
+        );
 
 }
 
@@ -347,7 +497,9 @@ function renderExpenses() {
                 >
 
                     No expenses found for
-                    ${esc(selectedYear)}.
+                    ${esc(
+                        window.selectedYear
+                    )}.
 
                 </td>
 
@@ -361,6 +513,14 @@ function renderExpenses() {
 
 
     // ==================================================
+    // ADMIN STATUS
+    // ==================================================
+
+    const isAdmin =
+        checkExpensesAdminAccess();
+
+
+    // ==================================================
     // TABLE
     // ==================================================
 
@@ -370,6 +530,50 @@ function renderExpenses() {
 
             .map(
                 function (x, i) {
+
+                    // ==================================
+                    // ADMIN ACTION
+                    // ==================================
+
+                    let actionHTML;
+
+
+                    if (isAdmin) {
+
+                        actionHTML = `
+
+                            <button
+                                type="button"
+                                class="btn danger delete-expense-btn"
+                                data-id="${esc(x.id)}"
+                            >
+
+                                🗑️ Delete
+
+                            </button>
+
+                        `;
+
+                    }
+
+                    else {
+
+                        actionHTML = `
+
+                            <button
+                                type="button"
+                                class="btn secondary"
+                                onclick="requestExpenseAdminAccess()"
+                            >
+
+                                🔐 Admin
+
+                            </button>
+
+                        `;
+
+                    }
+
 
                     return `
 
@@ -433,10 +637,13 @@ function renderExpenses() {
                                 `
 
                                 <button
+                                    type="button"
                                     class="btn secondary"
                                     onclick='viewBill(${JSON.stringify(x).replace(/'/g, "&#039;")})'
                                 >
+
                                     📷 View
+
                                 </button>
 
                                 `
@@ -452,14 +659,7 @@ function renderExpenses() {
 
                         <td>
 
-                            <button
-                                class="btn danger delete-expense-btn"
-                                data-id="${esc(x.id)}"
-                            >
-
-                                Delete
-
-                            </button>
+                            ${actionHTML}
 
                         </td>
 
@@ -476,14 +676,25 @@ function renderExpenses() {
 
 
 // ======================================================
+// REQUEST ADMIN ACCESS
+// ======================================================
+
+function requestExpenseAdminAccess() {
+
+    showExpensesAdminRequiredToast();
+
+}
+
+
+window.requestExpenseAdminAccess =
+    requestExpenseAdminAccess;
+
+
+// ======================================================
 // LOAD EXPENSES
 // ======================================================
 
 async function loadExpenses() {
-
-    // ==================================================
-    // SHOW LOADER
-    // ==================================================
 
     showExpensesLoader();
 
@@ -505,12 +716,18 @@ async function loadExpenses() {
 
         console.log(
             "Year:",
-            selectedYear
+            window.selectedYear
         );
 
 
+        const year =
+            String(
+                window.selectedYear
+            );
+
+
         const path =
-            `years/${selectedYear}/expenses`;
+            `years/${year}/expenses`;
 
 
         console.log(
@@ -561,7 +778,6 @@ async function loadExpenses() {
                     renderExpenses();
 
 
-                    // Hide loader
                     hideExpensesLoader();
 
 
@@ -594,7 +810,8 @@ async function loadExpenses() {
 
                             if (
                                 item &&
-                                typeof item === "object"
+                                typeof item ===
+                                "object"
                             ) {
 
                                 expenses.push({
@@ -613,7 +830,7 @@ async function loadExpenses() {
 
 
                 // ======================================
-                // SORT
+                // SORT NEWEST FIRST
                 // ======================================
 
                 expenses.sort(
@@ -661,10 +878,6 @@ async function loadExpenses() {
 
                 renderExpenses();
 
-
-                // ======================================
-                // HIDE LOADER
-                // ======================================
 
                 hideExpensesLoader();
 
@@ -732,7 +945,6 @@ async function loadExpenses() {
                 }
 
 
-                // Hide loader on Firebase error
                 hideExpensesLoader();
 
             }
@@ -750,7 +962,6 @@ async function loadExpenses() {
         );
 
 
-        // Hide loader on initialization error
         hideExpensesLoader();
 
 
@@ -796,15 +1007,47 @@ async function loadExpenses() {
 
 // ======================================================
 // DELETE EXPENSE
-// NO LOGIN REQUIRED
+// ADMIN ONLY
 // ======================================================
 
 async function removeExpense(id) {
 
-    if (!id) {
+    // ==================================================
+    // ADMIN CHECK
+    // ==================================================
+
+    if (
+        !checkExpensesAdminAccess()
+    ) {
+
+        showExpensesAdminRequiredToast();
+
+        return;
+
+    }
+
+
+    // ==================================================
+    // FIND EXPENSE
+    // ==================================================
+
+    const expense =
+        allExpenses.find(
+            function (item) {
+
+                return (
+                    String(item.id) ===
+                    String(id)
+                );
+
+            }
+        );
+
+
+    if (!expense) {
 
         alert(
-            "Invalid expense ID."
+            "Expense not found."
         );
 
         return;
@@ -812,9 +1055,22 @@ async function removeExpense(id) {
     }
 
 
+    // ==================================================
+    // CONFIRM
+    // ==================================================
+
+    const expenseName =
+        expense.title ||
+        "this expense";
+
+
     const confirmed =
         confirm(
-            `Delete this expense from ${selectedYear}?`
+            "Delete " +
+            expenseName +
+            " from " +
+            window.selectedYear +
+            "?"
         );
 
 
@@ -827,23 +1083,43 @@ async function removeExpense(id) {
 
     try {
 
-        // Show loader while deleting
+        // ==================================================
+        // SHOW LOADER
+        // ==================================================
+
         showExpensesLoader();
 
+
+        // ==================================================
+        // WAIT FOR FIREBASE
+        // ==================================================
 
         await waitForFirebase();
 
 
-        const expenseRef =
-            window.firebaseRef(
-                window.firebaseDB,
-                `years/${selectedYear}/expenses/${id}`
+        const year =
+            String(
+                window.selectedYear
             );
 
 
-        // ==========================================
-        // CHECK EXPENSE
-        // ==========================================
+        // ==================================================
+        // EXPENSE REFERENCE
+        // ==================================================
+
+        const expenseRef =
+            window.firebaseRef(
+                window.firebaseDB,
+                "years/" +
+                year +
+                "/expenses/" +
+                id
+            );
+
+
+        // ==================================================
+        // CHECK EXPENSE EXISTS
+        // ==================================================
 
         const snapshot =
             await window.firebaseGet(
@@ -868,21 +1144,92 @@ async function removeExpense(id) {
         }
 
 
-        // ==========================================
-        // DELETE DATABASE RECORD
-        // ==========================================
+        // ==================================================
+        // DELETE FROM FIREBASE
+        // ==================================================
 
         await window.firebaseRemove(
             expenseRef
         );
 
 
+        console.log(
+            "Expense deleted:",
+            id
+        );
+
+
+        // ==================================================
+        // REMOVE FROM LOCAL ARRAY
+        // ==================================================
+
+        allExpenses =
+            allExpenses.filter(
+                function (item) {
+
+                    return (
+                        String(item.id) !==
+                        String(id)
+                    );
+
+                }
+            );
+
+
+        // ==================================================
+        // UPDATE CATEGORY FILTER
+        // ==================================================
+
+        updateCategories();
+
+
+        // ==================================================
+        // RENDER
+        // ==================================================
+
+        renderExpenses();
+
+
+        // ==================================================
+        // HIDE LOADER
+        // ==================================================
+
         hideExpensesLoader();
 
 
-        alert(
-            "Expense deleted successfully."
-        );
+        // ==================================================
+        // SUCCESS TOAST
+        // ==================================================
+
+        if (
+            typeof window.showToast ===
+            "function"
+        ) {
+
+            window.showToast(
+                "Expense deleted successfully."
+            );
+
+        }
+
+        else if (
+            typeof showToast ===
+            "function"
+        ) {
+
+            showToast(
+                "Expense deleted successfully."
+            );
+
+        }
+
+        else {
+
+            alert(
+                "Expense deleted successfully."
+            );
+
+        }
 
     }
 
@@ -992,7 +1339,13 @@ document.addEventListener(
     "DOMContentLoaded",
     function () {
 
+        console.log(
+            "Expenses page loaded."
+        );
+
+
         showExpensesLoader();
+
 
         loadExpenses();
 

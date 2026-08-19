@@ -2,7 +2,8 @@
 // MEMBERS / VARGANI
 // Ganpati Mandal Website
 // Firebase Realtime Database
-// NO LOGIN / NO AUTHENTICATION
+// PUBLIC VIEW
+// ADMIN ONLY: ADD / EDIT / DELETE
 // ======================================================
 
 
@@ -67,61 +68,200 @@ function hideMembersLoader() {
 
 
 // ======================================================
+// ADMIN CHECK
+// ======================================================
+
+function checkMembersAdminAccess() {
+
+    if (
+        typeof window.isAdminVerified ===
+        "function"
+    ) {
+
+        return window.isAdminVerified();
+
+    }
+
+
+    return (
+        sessionStorage.getItem(
+            "ganpati_admin_verified"
+        ) === "true"
+    );
+
+}
+
+
+// ======================================================
+// ADMIN REQUIRED TOAST
+// ======================================================
+
+function showAdminRequiredToast() {
+
+    if (
+        typeof window.showToast ===
+        "function"
+    ) {
+
+        window.showToast(
+            "Admin access required."
+        );
+
+        return;
+
+    }
+
+
+    // Fallback toast
+    let toast =
+        document.getElementById(
+            "membersAdminToast"
+        );
+
+
+    if (!toast) {
+
+        toast =
+            document.createElement(
+                "div"
+            );
+
+        toast.id =
+            "membersAdminToast";
+
+
+        toast.textContent =
+            "Admin access required.";
+
+
+        toast.style.position =
+            "fixed";
+
+        toast.style.left =
+            "50%";
+
+        toast.style.bottom =
+            "30px";
+
+        toast.style.transform =
+            "translateX(-50%)";
+
+        toast.style.zIndex =
+            "999999";
+
+        toast.style.padding =
+            "12px 20px";
+
+        toast.style.borderRadius =
+            "8px";
+
+        toast.style.background =
+            "#9b5e00";
+
+        toast.style.color =
+            "#fff";
+
+        toast.style.fontSize =
+            "14px";
+
+        toast.style.fontWeight =
+            "600";
+
+        toast.style.boxShadow =
+            "0 5px 20px rgba(0,0,0,0.25)";
+
+
+        document.body.appendChild(
+            toast
+        );
+
+    }
+
+
+    toast.style.display =
+        "block";
+
+
+    clearTimeout(
+        window.membersToastTimer
+    );
+
+
+    window.membersToastTimer =
+        setTimeout(
+            function () {
+
+                toast.style.display =
+                    "none";
+
+            },
+            2500
+        );
+
+}
+
+
+// ======================================================
 // FIREBASE READY
 // ======================================================
 
 function waitForFirebase() {
 
-    return new Promise(function(resolve, reject) {
+    return new Promise(
+        function(resolve, reject) {
 
-        let attempts = 0;
+            let attempts = 0;
 
-        const maxAttempts = 100;
-
-
-        function check() {
-
-            if (
-                window.firebaseDB &&
-                window.firebaseRef &&
-                window.firebaseGet &&
-                window.firebaseRemove
-            ) {
-
-                resolve();
-
-                return;
-
-            }
+            const maxAttempts = 100;
 
 
-            attempts++;
+            function check() {
+
+                if (
+                    window.firebaseDB &&
+                    window.firebaseRef &&
+                    window.firebaseGet &&
+                    window.firebaseRemove
+                ) {
+
+                    resolve();
+
+                    return;
+
+                }
 
 
-            if (attempts >= maxAttempts) {
+                attempts++;
 
-                reject(
-                    new Error(
-                        "Firebase failed to initialize."
-                    )
+
+                if (
+                    attempts >=
+                    maxAttempts
+                ) {
+
+                    reject(
+                        new Error(
+                            "Firebase failed to initialize."
+                        )
+                    );
+
+                    return;
+
+                }
+
+
+                setTimeout(
+                    check,
+                    100
                 );
 
-                return;
-
             }
 
 
-            setTimeout(
-                check,
-                100
-            );
+            check();
 
         }
-
-
-        check();
-
-    });
+    );
 
 }
 
@@ -132,7 +272,6 @@ function waitForFirebase() {
 
 async function loadMembers() {
 
-    // Show loader before doing anything
     showMembersLoader();
 
 
@@ -184,7 +323,6 @@ async function loadMembers() {
             );
 
 
-        // Reset members
         members = [];
 
 
@@ -192,7 +330,9 @@ async function loadMembers() {
         // NO DATA
         // ==================================================
 
-        if (!snapshot.exists()) {
+        if (
+            !snapshot.exists()
+        ) {
 
             console.log(
                 "No members found for:",
@@ -202,10 +342,7 @@ async function loadMembers() {
 
             renderMembers();
 
-
-            // Hide loader
             hideMembersLoader();
-
 
             return;
 
@@ -273,32 +410,14 @@ async function loadMembers() {
         );
 
 
-        // ==================================================
-        // DEBUG
-        // ==================================================
-
         console.log(
             "Members loaded:",
             members.length
         );
 
 
-        console.log(
-            "Members data:",
-            members
-        );
-
-
-        // ==================================================
-        // RENDER
-        // ==================================================
-
         renderMembers();
 
-
-        // ==================================================
-        // HIDE LOADER
-        // ==================================================
 
         hideMembersLoader();
 
@@ -306,10 +425,6 @@ async function loadMembers() {
 
 
     catch (error) {
-
-        // ==================================================
-        // ERROR
-        // ==================================================
 
         console.error(
             "Failed to load members:",
@@ -350,11 +465,6 @@ async function loadMembers() {
 
         }
 
-
-        // ==================================================
-        // IMPORTANT:
-        // HIDE LOADER EVEN WHEN ERROR OCCURS
-        // ==================================================
 
         hideMembersLoader();
 
@@ -603,6 +713,14 @@ function renderMembers() {
 
 
     // ==================================================
+    // ADMIN STATUS
+    // ==================================================
+
+    const isAdmin =
+        checkMembersAdminAccess();
+
+
+    // ==================================================
     // RENDER ROWS
     // ==================================================
 
@@ -610,6 +728,61 @@ function renderMembers() {
 
         filtered.map(
             function(member, index) {
+
+                // ==========================================
+                // ADMIN ACTIONS
+                // ==========================================
+
+                let actionHTML;
+
+
+                if (isAdmin) {
+
+                    actionHTML = `
+
+                        <div
+                            class="action-buttons"
+                        >
+
+                            <button
+                                type="button"
+                                class="btn secondary"
+                                onclick="editMember('${esc(member.id)}')"
+                            >
+                                ✏️ Edit
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="btn danger"
+                                onclick="removeMember('${esc(member.id)}')"
+                            >
+                                🗑️ Delete
+                            </button>
+
+                        </div>
+
+                    `;
+
+                }
+
+                else {
+
+                    actionHTML = `
+
+                        <button
+                            type="button"
+                            class="btn secondary"
+                            onclick="requestMemberAdminAccess()"
+                        >
+                            🔐 Admin
+                        </button>
+
+                    `;
+
+                }
+
 
                 return `
 
@@ -695,13 +868,15 @@ function renderMembers() {
                         <td>
 
                             ${
-                                member.status === "Paid"
+                                member.status ===
+                                "Paid"
 
                                 ?
 
                                 `
 
                                 <button
+                                    type="button"
                                     class="btn secondary"
                                     onclick='receipt(${JSON.stringify(member)})'
                                 >
@@ -721,26 +896,7 @@ function renderMembers() {
 
                         <td>
 
-                            <div
-                                class="action-buttons"
-                            >
-
-                                <button
-                                    class="btn secondary"
-                                    onclick="editMember('${member.id}')"
-                                >
-                                    ✏️ Edit
-                                </button>
-
-
-                                <button
-                                    class="btn danger"
-                                    onclick="removeMember('${member.id}')"
-                                >
-                                    🗑️ Delete
-                                </button>
-
-                            </div>
+                            ${actionHTML}
 
                         </td>
 
@@ -757,10 +913,37 @@ function renderMembers() {
 
 
 // ======================================================
+// REQUEST ADMIN ACCESS
+// ======================================================
+
+function requestMemberAdminAccess() {
+
+    showAdminRequiredToast();
+
+}
+
+
+// Make globally available
+window.requestMemberAdminAccess =
+    requestMemberAdminAccess;
+
+
+// ======================================================
 // ADD MEMBER
 // ======================================================
 
 function addMember() {
+
+    if (
+        !checkMembersAdminAccess()
+    ) {
+
+        showAdminRequiredToast();
+
+        return;
+
+    }
+
 
     window.location.href =
         "add-member.html";
@@ -778,6 +961,25 @@ window.addMember =
 
 function editMember(id) {
 
+    // ==================================================
+    // ADMIN ONLY
+    // ==================================================
+
+    if (
+        !checkMembersAdminAccess()
+    ) {
+
+        showAdminRequiredToast();
+
+        return;
+
+    }
+
+
+    // ==================================================
+    // SAVE MEMBER
+    // ==================================================
+
     sessionStorage.setItem(
         "edit_member_id",
         String(id)
@@ -791,6 +993,10 @@ function editMember(id) {
         )
     );
 
+
+    // ==================================================
+    // OPEN EDIT PAGE
+    // ==================================================
 
     window.location.href =
         "edit-member.html";
@@ -807,6 +1013,25 @@ window.editMember =
 // ======================================================
 
 async function removeMember(id) {
+
+    // ==================================================
+    // ADMIN ONLY
+    // ==================================================
+
+    if (
+        !checkMembersAdminAccess()
+    ) {
+
+        showAdminRequiredToast();
+
+        return;
+
+    }
+
+
+    // ==================================================
+    // FIND MEMBER
+    // ==================================================
 
     const member =
         members.find(
@@ -832,6 +1057,10 @@ async function removeMember(id) {
     }
 
 
+    // ==================================================
+    // CONFIRM
+    // ==================================================
+
     const confirmed =
         confirm(
             "Delete " +
@@ -852,11 +1081,15 @@ async function removeMember(id) {
     try {
 
         // ==================================================
-        // SHOW LOADER WHILE DELETING
+        // SHOW LOADER
         // ==================================================
 
         showMembersLoader();
 
+
+        // ==================================================
+        // WAIT FIREBASE
+        // ==================================================
 
         await waitForFirebase();
 
@@ -867,6 +1100,10 @@ async function removeMember(id) {
             );
 
 
+        // ==================================================
+        // MEMBER REFERENCE
+        // ==================================================
+
         const memberRef =
             window.firebaseRef(
                 window.firebaseDB,
@@ -876,6 +1113,10 @@ async function removeMember(id) {
                 id
             );
 
+
+        // ==================================================
+        // DELETE FROM FIREBASE
+        // ==================================================
 
         await window.firebaseRemove(
             memberRef
@@ -889,7 +1130,7 @@ async function removeMember(id) {
 
 
         // ==================================================
-        // REMOVE FROM LOCAL ARRAY
+        // REMOVE LOCAL
         // ==================================================
 
         members =
@@ -920,7 +1161,7 @@ async function removeMember(id) {
 
 
         // ==================================================
-        // SUCCESS MESSAGE
+        // SUCCESS TOAST
         // ==================================================
 
         if (
@@ -953,7 +1194,6 @@ async function removeMember(id) {
         );
 
 
-        // Hide loader on error
         hideMembersLoader();
 
 
@@ -1012,7 +1252,6 @@ document.addEventListener(
         );
 
 
-        // Show loader immediately
         showMembersLoader();
 
 

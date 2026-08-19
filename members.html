@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
@@ -25,188 +26,411 @@
 <body>
 
 
-<div id="membersLoader" class="page-loader">
+<!-- ======================================================
+     MEMBERS LOADER
+     ====================================================== -->
 
-    <div class="loader-spinner"></div>
+<div
+    id="membersLoader"
+    class="page-loader"
+>
 
-    <div class="loader-text">
+    <div
+        class="loader-spinner"
+    ></div>
+
+
+    <div
+        class="loader-text"
+    >
+
         Loading Members...
+
     </div>
 
 </div>
 
 
-<header id="siteHeader"></header>
+<!-- ======================================================
+     HEADER
+     ====================================================== -->
+
+<header
+    id="siteHeader"
+></header>
 
 
-<main class="container">
+<!-- ======================================================
+     MAIN
+     ====================================================== -->
 
-    <div class="page-head">
+<main
+    class="container"
+>
+
+
+    <!-- ==================================================
+         PAGE HEADER
+         ================================================== -->
+
+    <div
+        class="page-head"
+    >
 
         <div>
 
-            <div class="eyebrow">
+            <div
+                class="eyebrow"
+            >
+
                 MEMBERS
+
             </div>
 
+
             <h1>
+
                 All Members & Vargani
+
             </h1>
 
+
             <p>
+
                 View every member and their payment status.
+
             </p>
 
         </div>
 
-<a
-    class="btn primary"
-    href="add-member.html"
-    onclick="
-        return handleAdminPageClick(
-            event,
-            'add-member.html'
-        );
-    "
->
-    + Add Member / Vargani
-</a>
+
+        <!-- ==============================================
+             ADD MEMBER - ADMIN ONLY
+             ============================================== -->
+
+        <a
+            class="btn primary"
+            href="add-member.html"
+            onclick="
+                return handleAdminPageClick(
+                    event,
+                    'add-member.html'
+                );
+            "
+        >
+
+            + Add Member / Vargani
+
+        </a>
 
     </div>
 
 
-    <section class="cards">
+    <!-- ==================================================
+         SUMMARY CARDS
+         ================================================== -->
 
-        <div class="card">
+    <section
+        class="cards"
+    >
+
+
+        <!-- TOTAL MEMBERS -->
+
+        <div
+            class="card"
+        >
 
             <span>
+
                 Total Members
+
             </span>
 
-            <strong id="totalMembers">
+
+            <strong
+                id="totalMembers"
+            >
+
                 0
+
             </strong>
 
         </div>
 
 
-        <div class="card">
+        <!-- PAID MEMBERS -->
+
+        <div
+            class="card"
+        >
 
             <span>
+
                 Paid Members
+
             </span>
 
-            <strong id="paidMembers">
+
+            <strong
+                id="paidMembers"
+            >
+
                 0
+
             </strong>
 
         </div>
 
 
-        <div class="card">
+        <!-- PENDING MEMBERS -->
+
+        <div
+            class="card"
+        >
 
             <span>
+
                 Pending Members
+
             </span>
 
-            <strong id="pendingMembers">
+
+            <strong
+                id="pendingMembers"
+            >
+
                 0
+
             </strong>
 
         </div>
 
 
-        <div class="card">
+        <!-- COLLECTION -->
+
+        <div
+            class="card"
+        >
 
             <span>
+
                 Vargani Collected
+
             </span>
 
-            <strong id="memberCollection">
+
+            <strong
+                id="memberCollection"
+            >
+
                 ₹0
+
             </strong>
 
         </div>
+
 
     </section>
 
 
-    <section class="panel">
+    <!-- ==================================================
+         MEMBERS TABLE
+         ================================================== -->
 
-        <div class="toolbar">
+    <section
+        class="panel"
+    >
+
+
+        <!-- =================================================
+             TOOLBAR
+             ================================================= -->
+
+        <div
+            class="toolbar"
+        >
+
+
+            <!-- SEARCH -->
 
             <input
                 id="search"
+                type="search"
                 placeholder="Search name, flat or mobile"
             >
 
 
-            <select id="statusFilter">
+            <!-- STATUS -->
 
-                <option value="">
+            <select
+                id="statusFilter"
+            >
+
+                <option
+                    value=""
+                >
+
                     All Status
+
                 </option>
 
-                <option>
+
+                <option
+                    value="Paid"
+                >
+
                     Paid
+
                 </option>
 
-                <option>
+
+                <option
+                    value="Pending"
+                >
+
                     Pending
+
                 </option>
 
             </select>
 
+
         </div>
 
 
-        <div class="table-wrap">
+        <!-- =================================================
+             TABLE
+             ================================================= -->
+
+        <div
+            class="table-wrap"
+        >
 
             <table>
+
 
                 <thead>
 
                     <tr>
 
-                        <th>#</th>
-                        <th>Member</th>
-                        <th>Flat</th>
-                        <th>Mobile</th>
-                        <th>Vargani</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th>Receipt</th>
-                        <th>Action</th>
+                        <th>
+                            #
+                        </th>
+
+
+                        <th>
+                            Member
+                        </th>
+
+
+                        <th>
+                            Flat
+                        </th>
+
+
+                        <th>
+                            Mobile
+                        </th>
+
+
+                        <th>
+                            Vargani
+                        </th>
+
+
+                        <th>
+                            Status
+                        </th>
+
+
+                        <th>
+                            Date
+                        </th>
+
+
+                        <th>
+                            Receipt
+                        </th>
+
+
+                        <th>
+                            Action
+                        </th>
 
                     </tr>
 
                 </thead>
 
 
-                <tbody id="memberTable"></tbody>
+                <tbody
+                    id="memberTable"
+                >
+
+                    <tr>
+
+                        <td
+                            colspan="9"
+                            class="empty"
+                        >
+
+                            Loading members...
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
 
             </table>
 
         </div>
 
+
     </section>
+
 
 </main>
 
 
+<!-- ======================================================
+     FOOTER
+     ====================================================== -->
+
 <footer>
+
     🙏 Ganpati Bappa Morya
+
 </footer>
 
+
+<!-- ======================================================
+     FIREBASE
+     ====================================================== -->
 
 <script
     type="module"
     src="js/firebase.js"
 ></script>
 
-<script src="js/common.js"></script>
 
-<script src="js/members.js"></script>
+<!-- ======================================================
+     COMMON
+     ====================================================== -->
+
+<script
+    src="js/common.js"
+></script>
+
+
+<!-- ======================================================
+     MEMBERS
+     ====================================================== -->
+
+<script
+    src="js/members.js"
+></script>
 
 
 </body>
