@@ -1849,3 +1849,64 @@ footer {
         padding: 0;
     }
 }
+
+/* ======================================================
+   MANDAL LOGO
+====================================================== */
+
+.brand-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+}
+
+.brand-icon img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    display: block;
+}
+
+
+.ganesh {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+}
+
+.ganesh img {
+    width: 110px;
+    height: 110px;
+
+    object-fit: contain;
+
+    display: block;
+}
+
+
+/* ======================================================
+   MOBILE LOGO
+====================================================== */
+
+@media (max-width: 600px) {
+
+    .brand-icon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .ganesh img {
+        width: 80px;
+        height: 80px;
+    }
+
+}

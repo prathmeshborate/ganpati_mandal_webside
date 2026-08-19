@@ -253,10 +253,12 @@ function renderHeader() {
 
                 <div class="brand-icon">
 
-                    🙏
+    <img
+        src="images/logo.png"
+        alt="युवा परिवर्तन सार्वजनिक गणेशोत्सव मंडळ Logo"
+    >
 
-                </div>
-
+</div>
 
                 <div>
 
