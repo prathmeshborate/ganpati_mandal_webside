@@ -2,7 +2,9 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
+
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1"
@@ -16,224 +18,365 @@
         rel="stylesheet"
         href="css/style.css"
     >
+
 </head>
 
+
 <body>
+
+
+<!-- ==================================================
+     HEADER
+================================================== -->
 
 <header id="siteHeader"></header>
 
 
+<!-- ==================================================
+     MAIN
+================================================== -->
+
 <main class="container">
 
-    <!-- =========================
+
+    <!-- ==================================================
          HERO
-    ========================== -->
+    ================================================== -->
 
     <section class="hero">
 
+
         <div>
 
+
             <div class="eyebrow">
+
                 ॥ श्री गणेशाय नमः ॥
+
             </div>
 
+
             <h1 id="heroTitle">
+
                 युवा परिवर्तन सार्वजनिक गणेशोत्सव मंडळ
-                <span id="heroYear">2026</span>
+
+                <span id="heroYear"></span>
+
             </h1>
 
+
             <p>
+
                 Vargani and expense management
                 with transparent accounts.
+
             </p>
 
 
-            <!-- ACTION BUTTONS -->
+            <!-- ==================================================
+                 ACTION BUTTONS
+            ================================================== -->
 
             <div class="actions">
+
+
+                <!-- MEMBERS -->
 
                 <a
                     class="btn primary"
                     href="members.html"
                 >
+
                     👥 Members
+
                 </a>
 
+
+                <!-- ==================================================
+                     ADD VARGANI - ADMIN VALIDATION
+                ================================================== -->
 
                 <a
                     class="btn gold"
                     href="add-member.html"
+                    onclick="
+                        return handleAdminPageClick(
+                            event,
+                            'add-member.html'
+                        );
+                    "
                 >
-                    🔐 Add Vargani
+
+                    💰 Add Vargani
+
                 </a>
 
+
+                <!-- EXPENSES -->
 
                 <a
                     class="btn danger"
                     href="expenses.html"
                 >
+
                     💸 Expenses
+
                 </a>
 
 
-                <!-- <a
-                    class="btn secondary"
-                    href="view-accounts.html"
-                >
-                    📊 View Accounts
-                </a> -->
-
             </div>
 
+
         </div>
 
+
+        <!-- GANESH -->
 
         <div class="ganesh">
+
             🙏
+
         </div>
+
 
     </section>
 
 
-    <!-- =========================
+    <!-- ==================================================
          ACCOUNT CARDS
-    ========================== -->
+    ================================================== -->
 
     <section class="cards">
 
+
+        <!-- VARGANI COLLECTED -->
+
         <div class="card">
 
             <span>
+
                 Vargani Collected
+
             </span>
+
 
             <strong id="collection">
+
                 ₹0
+
             </strong>
 
         </div>
 
 
+        <!-- TOTAL EXPENSES -->
+
         <div class="card">
 
             <span>
+
                 Total Expenses
+
             </span>
+
 
             <strong id="expenses">
+
                 ₹0
+
             </strong>
 
         </div>
 
 
+        <!-- CURRENT BALANCE -->
+
         <div class="card">
 
             <span>
+
                 Current Balance
+
             </span>
+
 
             <strong id="balance">
+
                 ₹0
+
             </strong>
 
         </div>
 
+
+        <!-- TOTAL MEMBERS -->
 
         <div class="card">
 
             <span>
+
                 Total Members
+
             </span>
 
+
             <strong id="members">
+
                 0
+
             </strong>
 
         </div>
+
 
     </section>
 
 
-    <!-- =========================
-         QUICK ACTIONS + ACTIVITY
-    ========================== -->
+    <!-- ==================================================
+         QUICK ACTIONS
+    ================================================== -->
 
     <section class="grid">
 
 
-        <!-- QUICK ACTIONS -->
-
         <div class="quick-grid">
 
+
+            <!-- ==================================================
+                 ALL MEMBERS
+            ================================================== -->
 
             <a
                 href="members.html"
                 class="quick"
             >
 
-                👥
+                <span>
+
+                    👥
+
+                </span>
+
 
                 <b>
+
                     All Members
+
                 </b>
 
+
                 <small>
+
                     View members and vargani
+
                 </small>
 
             </a>
 
+
+            <!-- ==================================================
+                 ADD VARGANI - ADMIN VALIDATION
+            ================================================== -->
 
             <a
                 href="add-member.html"
                 class="quick"
+                onclick="
+                    return handleAdminPageClick(
+                        event,
+                        'add-member.html'
+                    );
+                "
             >
 
-                💰
+                <span>
+
+                    💰
+
+                </span>
+
 
                 <b>
+
                     Add Vargani
+
                 </b>
 
+
                 <small>
+
                     Record a member payment
+
                 </small>
 
             </a>
 
+
+            <!-- ==================================================
+                 ALL EXPENSES
+            ================================================== -->
 
             <a
                 href="expenses.html"
                 class="quick"
             >
 
-                💸
+                <span>
+
+                    💸
+
+                </span>
+
 
                 <b>
+
                     All Expenses
+
                 </b>
 
+
                 <small>
+
                     View complete expense ledger
+
                 </small>
 
             </a>
 
 
+            <!-- ==================================================
+                 ADD EXPENSE - ADMIN VALIDATION
+            ================================================== -->
+
             <a
                 href="add-expense.html"
                 class="quick"
+                onclick="
+                    return handleAdminPageClick(
+                        event,
+                        'add-expense.html'
+                    );
+                "
             >
 
-                ➕
+                <span>
+
+                    ➕
+
+                </span>
+
 
                 <b>
+
                     Add Expense
+
                 </b>
 
+
                 <small>
+
                     Record bill and photo
+
                 </small>
 
             </a>
@@ -241,19 +384,52 @@
 
         </div>
 
+
     </section>
+
 
 </main>
 
 
+<!-- ==================================================
+     FOOTER
+================================================== -->
+
 <footer>
+
     🙏 Ganpati Bappa Morya
+
 </footer>
 
 
-<script src="js/database.js"></script>
-<script src="js/common.js"></script>
-<script src="js/dashboard.js"></script>
+<!-- ==================================================
+     FIREBASE
+================================================== -->
+
+<script
+    type="module"
+    src="js/firebase.js"
+></script>
+
+
+<!-- ==================================================
+     COMMON JS
+================================================== -->
+
+<script
+    src="js/common.js"
+></script>
+
+
+<!-- ==================================================
+     DASHBOARD JS
+================================================== -->
+
+<script
+    src="js/dashboard.js"
+></script>
+
 
 </body>
+
 </html>

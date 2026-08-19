@@ -1,5 +1,372 @@
-const searchInput = document.getElementById("search");
-const statusFilter = document.getElementById("statusFilter");
+// ======================================================
+// MEMBERS / VARGANI
+// Ganpati Mandal Website
+// Firebase Realtime Database
+// NO LOGIN / NO AUTHENTICATION
+// ======================================================
+
+
+// ======================================================
+// GLOBAL DATA
+// ======================================================
+
+let members = [];
+
+
+// ======================================================
+// ELEMENTS
+// ======================================================
+
+const searchInput =
+    document.getElementById("search");
+
+const statusFilter =
+    document.getElementById("statusFilter");
+
+
+// ======================================================
+// LOADER
+// ======================================================
+
+function showMembersLoader() {
+
+    const loader =
+        document.getElementById(
+            "membersLoader"
+        );
+
+
+    if (loader) {
+
+        loader.classList.remove(
+            "hidden"
+        );
+
+    }
+
+}
+
+
+function hideMembersLoader() {
+
+    const loader =
+        document.getElementById(
+            "membersLoader"
+        );
+
+
+    if (loader) {
+
+        loader.classList.add(
+            "hidden"
+        );
+
+    }
+
+}
+
+
+// ======================================================
+// FIREBASE READY
+// ======================================================
+
+function waitForFirebase() {
+
+    return new Promise(function(resolve, reject) {
+
+        let attempts = 0;
+
+        const maxAttempts = 100;
+
+
+        function check() {
+
+            if (
+                window.firebaseDB &&
+                window.firebaseRef &&
+                window.firebaseGet &&
+                window.firebaseRemove
+            ) {
+
+                resolve();
+
+                return;
+
+            }
+
+
+            attempts++;
+
+
+            if (attempts >= maxAttempts) {
+
+                reject(
+                    new Error(
+                        "Firebase failed to initialize."
+                    )
+                );
+
+                return;
+
+            }
+
+
+            setTimeout(
+                check,
+                100
+            );
+
+        }
+
+
+        check();
+
+    });
+
+}
+
+
+// ======================================================
+// LOAD MEMBERS FROM FIREBASE
+// ======================================================
+
+async function loadMembers() {
+
+    // Show loader before doing anything
+    showMembersLoader();
+
+
+    try {
+
+        // ==================================================
+        // WAIT FOR FIREBASE
+        // ==================================================
+
+        await waitForFirebase();
+
+
+        // ==================================================
+        // GET SELECTED YEAR
+        // ==================================================
+
+        const year =
+            String(
+                window.selectedYear
+            );
+
+
+        console.log(
+            "Loading members for:",
+            year
+        );
+
+
+        // ==================================================
+        // FIREBASE REFERENCE
+        // ==================================================
+
+        const membersRef =
+            window.firebaseRef(
+                window.firebaseDB,
+                "years/" +
+                year +
+                "/members"
+            );
+
+
+        // ==================================================
+        // GET DATA
+        // ==================================================
+
+        const snapshot =
+            await window.firebaseGet(
+                membersRef
+            );
+
+
+        // Reset members
+        members = [];
+
+
+        // ==================================================
+        // NO DATA
+        // ==================================================
+
+        if (!snapshot.exists()) {
+
+            console.log(
+                "No members found for:",
+                year
+            );
+
+
+            renderMembers();
+
+
+            // Hide loader
+            hideMembersLoader();
+
+
+            return;
+
+        }
+
+
+        // ==================================================
+        // GET FIREBASE DATA
+        // ==================================================
+
+        const data =
+            snapshot.val();
+
+
+        Object.keys(data).forEach(
+            function(key) {
+
+                const member =
+                    data[key];
+
+
+                if (!member) {
+
+                    return;
+
+                }
+
+
+                members.push({
+
+                    ...member,
+
+                    id:
+                        member.id ||
+                        key
+
+                });
+
+            }
+        );
+
+
+        // ==================================================
+        // NEWEST FIRST
+        // ==================================================
+
+        members.sort(
+            function(a, b) {
+
+                return (
+
+                    Number(
+                        b.createdAt || 0
+                    )
+
+                    -
+
+                    Number(
+                        a.createdAt || 0
+                    )
+
+                );
+
+            }
+        );
+
+
+        // ==================================================
+        // DEBUG
+        // ==================================================
+
+        console.log(
+            "Members loaded:",
+            members.length
+        );
+
+
+        console.log(
+            "Members data:",
+            members
+        );
+
+
+        // ==================================================
+        // RENDER
+        // ==================================================
+
+        renderMembers();
+
+
+        // ==================================================
+        // HIDE LOADER
+        // ==================================================
+
+        hideMembersLoader();
+
+    }
+
+
+    catch (error) {
+
+        // ==================================================
+        // ERROR
+        // ==================================================
+
+        console.error(
+            "Failed to load members:",
+            error
+        );
+
+
+        const table =
+            document.getElementById(
+                "memberTable"
+            );
+
+
+        if (table) {
+
+            table.innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="9"
+                        class="empty"
+                    >
+
+                        Failed to load members.
+
+                        <br><br>
+
+                        ${esc(
+                            error.message
+                        )}
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+
+
+        // ==================================================
+        // IMPORTANT:
+        // HIDE LOADER EVEN WHEN ERROR OCCURS
+        // ==================================================
+
+        hideMembersLoader();
+
+
+        alert(
+            "Failed to load Vargani data.\n\n" +
+            error.message
+        );
+
+    }
+
+}
 
 
 // ======================================================
@@ -8,235 +375,384 @@ const statusFilter = document.getElementById("statusFilter");
 
 function renderMembers() {
 
-    const yearDB = getYearDB();
-    const members = yearDB.members;
+    // ==================================================
+    // SEARCH
+    // ==================================================
 
     const query =
-        searchInput.value
-            .trim()
-            .toLowerCase();
+        searchInput
+            ? searchInput.value
+                .trim()
+                .toLowerCase()
+            : "";
+
+
+    // ==================================================
+    // STATUS
+    // ==================================================
 
     const status =
-        statusFilter.value;
+        statusFilter
+            ? statusFilter.value
+            : "";
 
 
     // ==================================================
     // FILTER
     // ==================================================
 
-    const filtered = members.filter(member => {
+    const filtered =
+        members.filter(
+            function(member) {
 
-        const searchText = `
-            ${member.name || ""}
-            ${member.flat || ""}
-            ${member.mobile || ""}
-        `.toLowerCase();
+                const searchText = `
 
-        return (
-            (!status || member.status === status) &&
-            searchText.includes(query)
+                    ${member.name || ""}
+
+                    ${member.flat || ""}
+
+                    ${member.mobile || ""}
+
+                    ${member.txn || ""}
+
+                    ${member.mode || ""}
+
+                `.toLowerCase();
+
+
+                return (
+
+                    (
+                        !status ||
+                        member.status === status
+                    )
+
+                    &&
+
+                    searchText.includes(
+                        query
+                    )
+
+                );
+
+            }
         );
-
-    });
 
 
     // ==================================================
-    // TOTALS
+    // PAID MEMBERS
     // ==================================================
 
     const paidMembers =
         members.filter(
-            x => x.status === "Paid"
+            function(member) {
+
+                return (
+                    member.status === "Paid"
+                );
+
+            }
         );
+
+
+    // ==================================================
+    // PENDING MEMBERS
+    // ==================================================
 
     const pendingMembers =
         members.filter(
-            x => x.status === "Pending"
+            function(member) {
+
+                return (
+                    member.status === "Pending"
+                );
+
+            }
         );
+
+
+    // ==================================================
+    // COLLECTION
+    // ==================================================
 
     const collection =
         paidMembers.reduce(
-            (sum, x) =>
-                sum + Number(x.amount || 0),
+            function(sum, member) {
+
+                return (
+
+                    sum +
+
+                    Number(
+                        member.amount || 0
+                    )
+
+                );
+
+            },
             0
         );
 
 
     // ==================================================
-    // UPDATE CARDS
+    // CARDS
     // ==================================================
 
-    document.getElementById(
-        "totalMembers"
-    ).textContent = members.length;
+    const totalMembers =
+        document.getElementById(
+            "totalMembers"
+        );
 
-    document.getElementById(
-        "paidMembers"
-    ).textContent = paidMembers.length;
 
-    document.getElementById(
-        "pendingMembers"
-    ).textContent = pendingMembers.length;
+    const paidMembersElement =
+        document.getElementById(
+            "paidMembers"
+        );
 
-    document.getElementById(
-        "memberCollection"
-    ).textContent = money(collection);
+
+    const pendingMembersElement =
+        document.getElementById(
+            "pendingMembers"
+        );
+
+
+    const memberCollection =
+        document.getElementById(
+            "memberCollection"
+        );
+
+
+    if (totalMembers) {
+
+        totalMembers.textContent =
+            members.length;
+
+    }
+
+
+    if (paidMembersElement) {
+
+        paidMembersElement.textContent =
+            paidMembers.length;
+
+    }
+
+
+    if (pendingMembersElement) {
+
+        pendingMembersElement.textContent =
+            pendingMembers.length;
+
+    }
+
+
+    if (memberCollection) {
+
+        memberCollection.textContent =
+            money(collection);
+
+    }
 
 
     // ==================================================
     // TABLE
     // ==================================================
 
-    document.getElementById(
-        "memberTable"
-    ).innerHTML =
+    const table =
+        document.getElementById(
+            "memberTable"
+        );
 
-        filtered.map((member, index) => `
+
+    if (!table) {
+
+        return;
+
+    }
+
+
+    // ==================================================
+    // NO RESULTS
+    // ==================================================
+
+    if (!filtered.length) {
+
+        table.innerHTML = `
 
             <tr>
 
-                <td>
-                    ${index + 1}
-                </td>
+                <td
+                    colspan="9"
+                    class="empty"
+                >
 
-                <td>
-                    <b>
-                        ${esc(member.name || "-")}
-                    </b>
-                </td>
-
-                <td>
-                    ${esc(member.flat || "-")}
-                </td>
-
-                <td>
-                    ${esc(member.mobile || "-")}
-                </td>
-
-                <td>
-                    <b>
-                        ${money(member.amount)}
-                    </b>
-                </td>
-
-                <td>
-
-                    <span class="status ${String(
-                        member.status || ""
-                    ).toLowerCase()}">
-
-                        ${esc(member.status || "-")}
-
-                    </span>
-
-                </td>
-
-                <td>
-                    ${esc(member.date || "-")}
-                </td>
-
-
-                <!-- RECEIPT -->
-
-                <td>
-
-                    ${
-                        member.status === "Paid"
-
-                        ?
-
-                        `
-                        <button
-                            class="btn secondary"
-                            onclick='receipt(${JSON.stringify(member)})'
-                        >
-                            🧾
-                        </button>
-                        `
-
-                        :
-
-                        "-"
-                    }
-
-                </td>
-
-
-                <!-- ACTIONS -->
-
-                <td>
-
-                    <div class="action-buttons">
-
-                        <button
-                            class="btn secondary"
-                            onclick="editMember('${esc(member.id)}')"
-                            title="Edit Member"
-                        >
-                            ✏️ Edit
-                        </button>
-
-
-                        <button
-                            class="btn danger"
-                            onclick="removeMember('${esc(member.id)}')"
-                            title="Delete Member"
-                        >
-                            🗑️ Delete
-                        </button>
-
-                    </div>
+                    No members found for
+                    ${esc(
+                        window.selectedYear
+                    )}.
 
                 </td>
 
             </tr>
 
-        `).join("")
-
-        ||
-
-        `
-        <tr>
-
-            <td
-                colspan="9"
-                class="empty"
-            >
-                No members found for
-                ${esc(selectedYear)}.
-            </td>
-
-        </tr>
         `;
-}
 
+        return;
 
-// ======================================================
-// ADMIN CHECK
-// ======================================================
-
-function checkAdminAccess() {
-
-    if (isAdminLoggedIn()) {
-        return true;
     }
 
-    const currentPage =
-        window.location.pathname
-            .split("/")
-            .pop() || "members.html";
+
+    // ==================================================
+    // RENDER ROWS
+    // ==================================================
+
+    table.innerHTML =
+
+        filtered.map(
+            function(member, index) {
+
+                return `
+
+                    <tr>
+
+                        <td>
+                            ${index + 1}
+                        </td>
 
 
-    sessionStorage.setItem(
-        "admin_redirect",
-        currentPage
-    );
+                        <td>
+
+                            <b>
+                                ${esc(
+                                    member.name ||
+                                    "-"
+                                )}
+                            </b>
+
+                        </td>
 
 
-    window.location.href =
-        "login.html";
+                        <td>
 
-    return false;
+                            ${esc(
+                                member.flat ||
+                                "-"
+                            )}
+
+                        </td>
+
+
+                        <td>
+
+                            ${esc(
+                                member.mobile ||
+                                "-"
+                            )}
+
+                        </td>
+
+
+                        <td>
+
+                            <b>
+                                ${money(
+                                    member.amount
+                                )}
+                            </b>
+
+                        </td>
+
+
+                        <td>
+
+                            <span
+                                class="status ${String(
+                                    member.status ||
+                                    ""
+                                ).toLowerCase()}"
+                            >
+
+                                ${esc(
+                                    member.status ||
+                                    "-"
+                                )}
+
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            ${esc(
+                                member.date ||
+                                "-"
+                            )}
+
+                        </td>
+
+
+                        <td>
+
+                            ${
+                                member.status === "Paid"
+
+                                ?
+
+                                `
+
+                                <button
+                                    class="btn secondary"
+                                    onclick='receipt(${JSON.stringify(member)})'
+                                >
+                                    🧾
+                                </button>
+
+                                `
+
+                                :
+
+                                "-"
+
+                            }
+
+                        </td>
+
+
+                        <td>
+
+                            <div
+                                class="action-buttons"
+                            >
+
+                                <button
+                                    class="btn secondary"
+                                    onclick="editMember('${member.id}')"
+                                >
+                                    ✏️ Edit
+                                </button>
+
+
+                                <button
+                                    class="btn danger"
+                                    onclick="removeMember('${member.id}')"
+                                >
+                                    🗑️ Delete
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+        )
+
+        .join("");
+
 }
 
 
@@ -246,13 +762,14 @@ function checkAdminAccess() {
 
 function addMember() {
 
-    if (!checkAdminAccess()) {
-        return;
-    }
-
     window.location.href =
         "add-member.html";
+
 }
+
+
+window.addMember =
+    addMember;
 
 
 // ======================================================
@@ -261,56 +778,46 @@ function addMember() {
 
 function editMember(id) {
 
-    if (!checkAdminAccess()) {
-        return;
-    }
-
-    const yearDB = getYearDB();
-
-    const member = yearDB.members.find(
-        x => String(x.id) === String(id)
-    );
-
-    if (!member) {
-        alert("Member not found.");
-        return;
-    }
-
-    // Store both ID and year
     sessionStorage.setItem(
         "edit_member_id",
-        String(member.id)
+        String(id)
     );
+
 
     sessionStorage.setItem(
         "edit_member_year",
-        String(selectedYear)
+        String(
+            window.selectedYear
+        )
     );
 
-    window.location.href = "edit-member.html";
+
+    window.location.href =
+        "edit-member.html";
+
 }
+
+
+window.editMember =
+    editMember;
 
 
 // ======================================================
 // DELETE MEMBER
 // ======================================================
 
-function removeMember(id) {
-
-    if (!checkAdminAccess()) {
-        return;
-    }
-
-
-    const yearDB =
-        getYearDB();
-
+async function removeMember(id) {
 
     const member =
-        yearDB.members.find(
-            x =>
-                String(x.id) ===
-                String(id)
+        members.find(
+            function(item) {
+
+                return (
+                    String(item.id) ===
+                    String(id)
+                );
+
+            }
         );
 
 
@@ -321,56 +828,210 @@ function removeMember(id) {
         );
 
         return;
+
     }
 
 
-    if (
-        !confirm(
-            `Delete ${member.name} from ${selectedYear}?`
-        )
-    ) {
-
-        return;
-    }
-
-
-    yearDB.members =
-        yearDB.members.filter(
-            x =>
-                String(x.id) !==
-                String(id)
+    const confirmed =
+        confirm(
+            "Delete " +
+            member.name +
+            " from " +
+            window.selectedYear +
+            "?"
         );
 
 
-    saveDB();
+    if (!confirmed) {
+
+        return;
+
+    }
 
 
-    renderMembers();
+    try {
+
+        // ==================================================
+        // SHOW LOADER WHILE DELETING
+        // ==================================================
+
+        showMembersLoader();
+
+
+        await waitForFirebase();
+
+
+        const year =
+            String(
+                window.selectedYear
+            );
+
+
+        const memberRef =
+            window.firebaseRef(
+                window.firebaseDB,
+                "years/" +
+                year +
+                "/members/" +
+                id
+            );
+
+
+        await window.firebaseRemove(
+            memberRef
+        );
+
+
+        console.log(
+            "Member deleted:",
+            id
+        );
+
+
+        // ==================================================
+        // REMOVE FROM LOCAL ARRAY
+        // ==================================================
+
+        members =
+            members.filter(
+                function(item) {
+
+                    return (
+                        String(item.id) !==
+                        String(id)
+                    );
+
+                }
+            );
+
+
+        // ==================================================
+        // RENDER
+        // ==================================================
+
+        renderMembers();
+
+
+        // ==================================================
+        // HIDE LOADER
+        // ==================================================
+
+        hideMembersLoader();
+
+
+        // ==================================================
+        // SUCCESS MESSAGE
+        // ==================================================
+
+        if (
+            typeof showToast ===
+            "function"
+        ) {
+
+            showToast(
+                "Vargani deleted successfully."
+            );
+
+        }
+
+        else {
+
+            alert(
+                "Vargani deleted successfully."
+            );
+
+        }
+
+    }
+
+
+    catch (error) {
+
+        console.error(
+            "Delete member error:",
+            error
+        );
+
+
+        // Hide loader on error
+        hideMembersLoader();
+
+
+        alert(
+            "Failed to delete Vargani.\n\n" +
+            error.message
+        );
+
+    }
+
 }
+
+
+window.removeMember =
+    removeMember;
 
 
 // ======================================================
 // SEARCH
 // ======================================================
 
-searchInput.addEventListener(
-    "input",
-    renderMembers
-);
+if (searchInput) {
+
+    searchInput.addEventListener(
+        "input",
+        renderMembers
+    );
+
+}
 
 
 // ======================================================
 // STATUS FILTER
 // ======================================================
 
-statusFilter.addEventListener(
-    "change",
-    renderMembers
-);
+if (statusFilter) {
+
+    statusFilter.addEventListener(
+        "change",
+        renderMembers
+    );
+
+}
 
 
 // ======================================================
 // INITIAL LOAD
 // ======================================================
 
-renderMembers();
+document.addEventListener(
+    "DOMContentLoaded",
+    async function() {
+
+        console.log(
+            "Members page loaded."
+        );
+
+
+        // Show loader immediately
+        showMembersLoader();
+
+
+        try {
+
+            await loadMembers();
+
+        }
+
+        catch (error) {
+
+            console.error(
+                error
+            );
+
+
+            hideMembersLoader();
+
+        }
+
+    }
+);
