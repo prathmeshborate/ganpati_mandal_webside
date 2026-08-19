@@ -160,12 +160,6 @@ async function saveMember(e) {
             );
 
 
-        const pinElement =
-            document.getElementById(
-                "pin"
-            );
-
-
         // ==================================================
         // NULL CHECK
         // ==================================================
@@ -177,8 +171,7 @@ async function saveMember(e) {
             !statusElement ||
             !modeElement ||
             !dateElement ||
-            !txnElement ||
-            !pinElement
+            !txnElement
         ) {
 
             throw new Error(
@@ -228,10 +221,6 @@ async function saveMember(e) {
             txnElement.value.trim();
 
 
-        const pin =
-            pinElement.value.trim();
-
-
         // ==================================================
         // VALIDATION
         // ==================================================
@@ -243,19 +232,6 @@ async function saveMember(e) {
             );
 
             nameElement.focus();
-
-            return;
-
-        }
-
-
-        if (!mobile) {
-
-            alert(
-                "Please enter mobile number."
-            );
-
-            mobileElement.focus();
 
             return;
 
@@ -285,19 +261,6 @@ async function saveMember(e) {
             );
 
             dateElement.focus();
-
-            return;
-
-        }
-
-
-        if (!/^\d{4,8}$/.test(pin)) {
-
-            alert(
-                "PIN must be 4-8 digits."
-            );
-
-            pinElement.focus();
 
             return;
 
@@ -355,9 +318,6 @@ async function saveMember(e) {
 
             txn:
                 txn,
-
-            pin:
-                pin,
 
             createdAt:
                 Date.now()

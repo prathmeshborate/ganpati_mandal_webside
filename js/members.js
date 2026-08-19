@@ -386,24 +386,16 @@ async function loadMembers() {
 
 
         // ==================================================
-        // NEWEST FIRST
+        // SORT BY VARGANI AMOUNT
+        // BIG AMOUNT FIRST → LOW AMOUNT LAST
         // ==================================================
 
         members.sort(
             function(a, b) {
 
                 return (
-
-                    Number(
-                        b.createdAt || 0
-                    )
-
-                    -
-
-                    Number(
-                        a.createdAt || 0
-                    )
-
+                    Number(b.amount || 0) -
+                    Number(a.amount || 0)
                 );
 
             }
@@ -878,7 +870,7 @@ function renderMembers() {
                                 <button
                                     type="button"
                                     class="btn secondary"
-                                    onclick='receipt(${JSON.stringify(member)})'
+                                    onclick='receipt(${JSON.stringify(member)}')'
                                 >
                                     🧾
                                 </button>
@@ -923,7 +915,6 @@ function requestMemberAdminAccess() {
 }
 
 
-// Make globally available
 window.requestMemberAdminAccess =
     requestMemberAdminAccess;
 
