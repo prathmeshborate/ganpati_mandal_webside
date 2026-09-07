@@ -233,29 +233,44 @@ function updateDashboard() {
     // ==================================================
 
     const collection =
-        members
-            .filter(
-                function(member) {
+    members
+        .filter(
+            function(member) {
 
-                    return (
-                        member.status === "Paid"
-                    );
+                return (
+                    member.status === "Paid"
+                );
 
-                }
-            )
-            .reduce(
-                function(sum, member) {
+            }
+        )
+        .reduce(
+            function(sum, member) {
+
+                const value =
+                    String(
+                        member.amount || ""
+                    ).trim();
+
+                // Only calculate numeric amounts
+                if (
+                    value !== "" &&
+                    !isNaN(value)
+                ) {
 
                     return (
                         sum +
-                        Number(
-                            member.amount || 0
-                        )
+                        Number(value)
                     );
 
-                },
-                0
-            );
+                }
+
+                // Text such as "10 Days Har"
+                // is not included
+                return sum;
+
+            },
+            0
+        );
 
 
     // ==================================================

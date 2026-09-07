@@ -199,10 +199,13 @@ async function saveMember(e) {
             mobileElement.value.trim();
 
 
+        // const amount =
+        //     Number(
+        //         amountElement.value || 0
+        //     );
+
         const amount =
-            Number(
-                amountElement.value || 0
-            );
+            amountElement.value.trim();
 
 
         const status =
@@ -238,20 +241,20 @@ async function saveMember(e) {
         }
 
 
-        if (
-            !Number.isFinite(amount) ||
-            amount < 0
-        ) {
+        // if (
+        //     !Number.isFinite(amount) ||
+        //     amount < 0
+        // ) {
 
-            alert(
-                "Please enter valid amount."
-            );
+        //     alert(
+        //         "Please enter valid amount."
+        //     );
 
-            amountElement.focus();
+        //     amountElement.focus();
 
-            return;
+        //     return;
 
-        }
+        // }
 
 
         if (!date) {

@@ -390,16 +390,86 @@ async function loadMembers() {
         // BIG AMOUNT FIRST → LOW AMOUNT LAST
         // ==================================================
 
+        // members.sort(
+        //     function(a, b) {
+
+        //         return (
+        //             Number(b.amount || 0) -
+        //             Number(a.amount || 0)
+        //         );
+
+        //     }
+        // );
+
         members.sort(
-            function(a, b) {
+    function(a, b) {
 
-                return (
-                    Number(b.amount || 0) -
-                    Number(a.amount || 0)
-                );
+        const amountA =
+            String(a.amount || "").trim();
 
-            }
+        const amountB =
+            String(b.amount || "").trim();
+
+
+        const numericA =
+            amountA !== "" &&
+            !isNaN(amountA);
+
+        const numericB =
+            amountB !== "" &&
+            !isNaN(amountB);
+
+
+        // ==============================================
+        // DENAGI / TEXT FIRST
+        // ==============================================
+
+        if (
+            !numericA &&
+            numericB
+        ) {
+
+            return -1;
+
+        }
+
+
+        if (
+            numericA &&
+            !numericB
+        ) {
+
+            return 1;
+
+        }
+
+
+        // ==============================================
+        // BOTH DENAGI / TEXT
+        // ==============================================
+
+        if (
+            !numericA &&
+            !numericB
+        ) {
+
+            return 0;
+
+        }
+
+
+        // ==============================================
+        // BOTH NUMERIC
+        // BIG AMOUNT FIRST
+        // ==============================================
+
+        return (
+            Number(amountB) -
+            Number(amountA)
         );
+
+    }
+);
 
 
         console.log(
@@ -577,23 +647,61 @@ function renderMembers() {
     // COLLECTION
     // ==================================================
 
+    // const collection =
+    //     paidMembers.reduce(
+    //         function(sum, member) {
+
+    //             return (
+
+    //                 sum +
+
+    //                 Number(
+    //                     member.amount || 0
+    //                 )
+
+    //             );
+
+    //         },
+    //         0
+    //     );
+
     const collection =
-        paidMembers.reduce(
-            function(sum, member) {
+    paidMembers.reduce(
+        function(sum, member) {
+
+            const value =
+                String(
+                    member.amount || ""
+                ).trim();
+
+
+            // ==========================================
+            // ONLY NUMERIC VALUES ARE CALCULATED
+            // ==========================================
+
+            if (
+                value !== "" &&
+                !isNaN(value)
+            ) {
 
                 return (
-
                     sum +
-
-                    Number(
-                        member.amount || 0
-                    )
-
+                    Number(value)
                 );
 
-            },
-            0
-        );
+            }
+
+
+            // ==========================================
+            // DENAGI / TEXT
+            // DO NOT ADD TO VARGANI TOTAL
+            // ==========================================
+
+            return sum;
+
+        },
+        0
+    );
 
 
     // ==================================================
@@ -819,13 +927,46 @@ function renderMembers() {
 
                         <td>
 
-                            <b>
-                                ${money(
-                                    member.amount
-                                )}
-                            </b>
+    <b>
 
-                        </td>
+        ${
+            (
+                member.amount !== undefined &&
+                member.amount !== null &&
+                String(member.amount).trim() !== ""
+            )
+
+            ?
+
+            (
+                !isNaN(
+                    String(member.amount).trim()
+                )
+
+                ?
+
+                money(
+                    Number(
+                        String(member.amount).trim()
+                    )
+                )
+
+                :
+
+                esc(
+                    String(member.amount)
+                )
+            )
+
+            :
+
+            "-"
+
+        }
+
+    </b>
+
+</td>
 
 
                         <td>
